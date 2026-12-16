@@ -1,0 +1,11 @@
+{
+  "name": "autoshare",
+  "version": "1.0.0",
+  "description": "Connect commuters to share auto-rickshaw fares from stations and pickup points to shared destinations.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/app.test.js"
+  }
+}

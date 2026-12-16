@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoShare — Split Auto Fares with Co-Riders</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- LOGIN / SIGNUP PAGE -->
+  <main id="auth-view" class="auth-shell">
+    <section class="auth-card" aria-label="Login and Registration">
+      <div class="brand-badge">
+        <span class="brand-icon" aria-hidden="true">🛺</span>
+        <div>
+          <h1>AutoShare</h1>
+          <p class="brand-tagline">Split your auto fare 2 or 3 ways from any station</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button id="tab-login" class="auth-tab active" type="button" role="tab" aria-selected="true">Log In</button>
+        <button id="tab-register" class="auth-tab" type="button" role="tab" aria-selected="false">Create Account</button>
+      </div>
+
+      <form id="auth-form" class="auth-form">
+        <div id="name-field-group" class="field hidden">
+          <label for="auth-name">Your Name</label>
+          <input id="auth-name" type="text" placeholder="e.g. Karan Patel" autocomplete="name" />
+        </div>
+
+        <div class="field">
+          <label for="auth-identifier">Email or Phone</label>
+          <input id="auth-identifier" type="text" placeholder="e.g. karan@example.com or 9876543210" autocomplete="username" required />
+        </div>
+
+        <div class="field">
+          <label for="auth-password">Password</label>
+          <input id="auth-password" type="password" placeholder="Enter password (min 4 chars)" autocomplete="current-password" required />
+        </div>
+
+        <p id="auth-error" class="form-error hidden" role="alert"></p>
+
+        <button id="auth-submit-btn" type="submit" class="btn btn-primary btn-full">Log In</button>
+      </form>
+
+      <div class="demo-divider"><span>or try instantly</span></div>
+      <div class="demo-actions">
+        <button id="demo-login-btn" type="button" class="btn btn-secondary btn-full">
+          Quick Demo Login (Aarav Sharma)
+        </button>
+        <p class="demo-hint">Create a second account in another browser/incognito tab to test private 1-on-1 chat &amp; accept/reject.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- MAIN SIMPLE DASHBOARD -->
+  <div id="app-view" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="brand-icon-sm" aria-hidden="true">🛺</span>
+        <div>
+          <span class="topbar-title">AutoShare</span>
+          <span class="topbar-subtitle">Find co-riders &amp; split auto fare privately</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span id="live-indicator" class="live-pill" title="Real-time updates connected">● Live</span>
+        <span id="user-badge" class="user-badge"></span>
+        <button id="logout-btn" type="button" class="btn btn-ghost btn-sm">Log Out</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- LEFT: SOURCE, DESTINATION, POSTING DURATION & RIDES -->
+      <section class="left-pane">
+        <div class="card route-card">
+          <div class="card-header">
+            <h2>Where are you going?</h2>
+            <span class="hint-text">Type to filter rides or post yours</span>
+          </div>
+
+          <form id="ride-form" class="ride-form">
+            <div class="route-inputs">
+              <div class="field">
+                <label for="source-input">From (Pickup Location)</label>
+                <input id="source-input" type="text" placeholder="e.g. Central Railway Station" required />
+                <div class="quick-chips" data-target="source-input">
+                  <button type="button" class="chip" data-value="Central Railway Station">Railway Station</button>
+                  <button type="button" class="chip" data-value="Metro Gate 2">Metro Gate 2</button>
+                  <button type="button" class="chip" data-value="Main Bus Stand">Bus Stand</button>
+                </div>
+              </div>
+
+              <button id="swap-btn" type="button" class="swap-btn" title="Swap From and Destination" aria-label="Swap From and Destination">⇅</button>
+
+              <div class="field">
+                <label for="destination-input">To (Destination)</label>
+                <input id="destination-input" type="text" placeholder="e.g. IT Tech Park" required />
+                <div class="quick-chips" data-target="destination-input">
+                  <button type="button" class="chip" data-value="IT Tech Park">IT Tech Park</button>
+                  <button type="button" class="chip" data-value="University Campus">University Campus</button>
+                  <button type="button" class="chip" data-value="City Mall">City Mall</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="ride-options-grid">
+              <div class="field">
+                <label>Split Fare With</label>
+                <div class="segmented" role="group" aria-label="Split between 2 or 3 fellows">
+                  <button type="button" class="seg-btn" data-fellows="2">2 Fellows</button>
+                  <button type="button" class="seg-btn active" data-fellows="3">3 Fellows</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="fare-input">Est. Full Auto Fare (₹)</label>
+                <input id="fare-input" type="number" min="20" max="5000" step="5" value="120" required />
+              </div>
+
+              <div class="field">
+                <label for="departure-select">Leaving</label>
+                <select id="departure-select">
+                  <option value="Leaving Now">Leaving Now</option>
+                  <option value="In 5 mins">In 5 mins</option>
+                  <option value="In 10 mins">In 10 mins</option>
+                  <option value="In 20 mins">In 20 mins</option>
+                </select>
+              </div>
+
+              <div class="field duration-field">
+                <label for="duration-value">Keep Posted For</label>
+                <div class="duration-controls">
+                  <div id="custom-duration-group" class="custom-duration-group">
+                    <input id="duration-value" type="number" min="1" max="10080" value="30" required />
+                    <select id="duration-unit" aria-label="Duration unit">
+                      <option value="minutes" selected>mins</option>
+                      <option value="hours">hours</option>
+                    </select>
+                  </div>
+                  <label class="no-bound-toggle">
+                    <input id="no-time-bound" type="checkbox" />
+                    <span>No time bound</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="fare-preview-row">
+              <div id="fare-preview" class="fare-preview">
+                Your share: <strong>₹40 / fellow</strong> (save ₹80 vs solo ₹120)
+              </div>
+            </div>
+
+            <div class="form-footer">
+              <input id="note-input" type="text" class="note-input" placeholder="Optional meetup spot (e.g. Near Platform 1 exit)" maxlength="140" />
+              <div class="form-actions">
+                <button id="clear-filter-btn" type="button" class="btn btn-ghost btn-sm hidden">Clear Filter</button>
+                <button type="submit" class="btn btn-primary">Post Ride &amp; Find Fellows</button>
+              </div>
+            </div>
+            <p id="ride-error" class="form-error hidden" role="alert"></p>
+          </form>
+        </div>
+
+        <div class="rides-section">
+          <div class="rides-header">
+            <h3>Available Co-Riders <span id="rides-count" class="count-pill">0</span></h3>
+            <span id="filter-status" class="hint-text">Showing all active routes</span>
+          </div>
+          <div id="rides-list" class="rides-list"></div>
+        </div>
+      </section>
+
+      <!-- RIGHT: INDEPENDENT 1-ON-1 PRIVATE CHAT BOX -->
+      <aside class="right-pane card chat-card" aria-label="Private Ride Messages">
+        <div class="chat-header">
+          <div class="chat-title-row">
+            <div>
+              <h3>Private 1-on-1 Messages</h3>
+              <p class="chat-privacy-note">🔒 Private between ride author and each passenger</p>
+            </div>
+            <span id="threads-count" class="count-pill">0</span>
+          </div>
+        </div>
+
+        <div id="chat-threads" class="chat-threads" aria-label="Private Conversations"></div>
+
+        <div id="chat-active-header" class="chat-active-header hidden"></div>
+
+        <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+
+        <div id="chat-quick-prompts" class="chat-quick-prompts hidden">
+          <button type="button" class="prompt-chip" data-text="Hi! Is a seat still available?">Seat available?</button>
+          <button type="button" class="prompt-chip" data-text="Where exactly are you waiting?">Where waiting?</button>
+          <button type="button" class="prompt-chip" data-text="I am at the main auto stand, leaving in 5 mins.">At auto stand (5m)</button>
+        </div>
+
+        <p id="chat-error" class="form-error hidden" style="margin: 0 14px 8px;" role="alert"></p>
+
+        <form id="chat-form" class="chat-form hidden">
+          <input id="chat-input" type="text" placeholder="Send private message..." maxlength="500" autocomplete="off" required />
+          <button type="submit" class="btn btn-primary">Send</button>
+        </form>
+      </aside>
+    </main>
+  </div>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
