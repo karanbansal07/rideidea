@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AutoShare — Split Auto Fares with Co-Riders</title>
-  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/styles.css?v=2.0.0" />
 </head>
 <body>
   <!-- LOGIN / SIGNUP PAGE -->
@@ -36,7 +36,7 @@
 
         <div class="field">
           <label for="auth-password">Password</label>
-          <input id="auth-password" type="password" placeholder="Enter password (min 4 chars)" autocomplete="current-password" required />
+          <input id="auth-password" type="password" placeholder="Enter password (min 6 chars)" autocomplete="current-password" minlength="6" required />
         </div>
 
         <p id="auth-error" class="form-error hidden" role="alert"></p>
@@ -49,127 +49,295 @@
         <button id="demo-login-btn" type="button" class="btn btn-secondary btn-full">
           Quick Demo Login (Aarav Sharma)
         </button>
-        <p class="demo-hint">Create a second account in another browser/incognito tab to test private 1-on-1 chat &amp; accept/reject.</p>
+        <p class="demo-hint">Create a second account in another browser/incognito tab to test smart matching, private 1-on-1 chat &amp; accept/reject.</p>
       </div>
     </section>
   </main>
 
-  <!-- MAIN SIMPLE DASHBOARD -->
+  <!-- MAIN DASHBOARD -->
   <div id="app-view" class="app-shell hidden">
     <header class="topbar">
       <div class="topbar-left">
         <span class="brand-icon-sm" aria-hidden="true">🛺</span>
         <div>
           <span class="topbar-title">AutoShare</span>
-          <span class="topbar-subtitle">Find co-riders &amp; split auto fare privately</span>
+          <span class="topbar-subtitle">Smart geo-matching, fair splitting &amp; private chat</span>
         </div>
       </div>
       <div class="topbar-right">
-        <span id="live-indicator" class="live-pill" title="Real-time updates connected">● Live</span>
+        <span id="live-indicator" class="live-pill" title="Real-time connection status">● Connecting</span>
         <span id="user-badge" class="user-badge"></span>
         <button id="logout-btn" type="button" class="btn btn-ghost btn-sm">Log Out</button>
       </div>
     </header>
 
     <main class="workspace">
-      <!-- LEFT: SOURCE, DESTINATION, POSTING DURATION & RIDES -->
+      <!-- LEFT PANE: TABS FOR BOARD & MATCHES / MY RIDES / SAFETY -->
       <section class="left-pane">
-        <div class="card route-card">
-          <div class="card-header">
-            <h2>Where are you going?</h2>
-            <span class="hint-text">Type to filter rides or post yours</span>
+        <nav class="nav-tabs" role="tablist" aria-label="AutoShare Sections">
+          <button type="button" class="nav-tab active" data-tab="board" role="tab" aria-selected="true">
+            Ride Board &amp; Matches <span id="proposals-badge" class="tab-badge hidden">0</span>
+          </button>
+          <button type="button" class="nav-tab" data-tab="my-rides" role="tab" aria-selected="false">
+            My Rides &amp; History <span id="my-rides-badge" class="tab-badge">0</span>
+          </button>
+          <button type="button" class="nav-tab" data-tab="safety" role="tab" aria-selected="false">
+            Safety &amp; Verification
+          </button>
+        </nav>
+
+        <!-- TAB 1: RIDE BOARD & SMART MATCHES -->
+        <div id="panel-board" class="tab-panel">
+          <div class="card route-card">
+            <div class="card-header">
+              <h2>Where are you going?</h2>
+              <button id="use-gps-btn" type="button" class="btn btn-outline btn-xs" title="Fill pickup coordinates using device GPS">
+                📍 Use My GPS
+              </button>
+            </div>
+
+            <form id="ride-form" class="ride-form">
+              <div class="route-inputs">
+                <div class="field">
+                  <label for="source-input">From (Pickup Location)</label>
+                  <input id="source-input" type="text" placeholder="e.g. Central Railway Station" required />
+                  <div class="quick-chips" data-target="source-input" data-coord-prefix="pickup">
+                    <button type="button" class="chip" data-value="Central Railway Station" data-lat="19.0178" data-lng="72.8478">Railway Station</button>
+                    <button type="button" class="chip" data-value="Metro Gate 2" data-lat="19.1197" data-lng="72.8464">Metro Gate 2</button>
+                    <button type="button" class="chip" data-value="Main Bus Stand" data-lat="19.0544" data-lng="72.8402">Bus Stand</button>
+                  </div>
+                </div>
+
+                <button id="swap-btn" type="button" class="swap-btn" title="Swap From and Destination" aria-label="Swap From and Destination">⇅</button>
+
+                <div class="field">
+                  <label for="destination-input">To (Destination)</label>
+                  <input id="destination-input" type="text" placeholder="e.g. IT Tech Park" required />
+                  <div class="quick-chips" data-target="destination-input" data-coord-prefix="dest">
+                    <button type="button" class="chip" data-value="IT Tech Park" data-lat="19.0653" data-lng="72.8687">IT Tech Park</button>
+                    <button type="button" class="chip" data-value="University Campus" data-lat="19.0760" data-lng="72.8562">University Campus</button>
+                    <button type="button" class="chip" data-value="City Mall" data-lat="19.0856" data-lng="72.8891">City Mall</button>
+                  </div>
+                </div>
+              </div>
+
+              <details class="coords-details">
+                <summary>Optional GPS Coordinates (for precise geo-matching &amp; fare distance)</summary>
+                <div class="coords-grid">
+                  <div class="field">
+                    <label for="pickup-lat">Pickup Lat</label>
+                    <input id="pickup-lat" type="number" step="any" min="-90" max="90" placeholder="19.0178" />
+                  </div>
+                  <div class="field">
+                    <label for="pickup-lng">Pickup Lng</label>
+                    <input id="pickup-lng" type="number" step="any" min="-180" max="180" placeholder="72.8478" />
+                  </div>
+                  <div class="field">
+                    <label for="dest-lat">Dest Lat</label>
+                    <input id="dest-lat" type="number" step="any" min="-90" max="90" placeholder="19.0653" />
+                  </div>
+                  <div class="field">
+                    <label for="dest-lng">Dest Lng</label>
+                    <input id="dest-lng" type="number" step="any" min="-180" max="180" placeholder="72.8687" />
+                  </div>
+                </div>
+                <p id="coords-status" class="hint-text" style="margin:6px 0 0;">Tip: Click a station/hub chip above to auto-fill coordinates.</p>
+              </details>
+
+              <div class="ride-options-grid">
+                <div class="field">
+                  <label>Split Fare With</label>
+                  <div class="segmented" role="group" aria-label="Split between 2 or 3 fellows">
+                    <button type="button" class="seg-btn" data-fellows="2">2 Fellows</button>
+                    <button type="button" class="seg-btn active" data-fellows="3">3 Fellows</button>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="fare-input">Est. Full Auto Fare (₹)</label>
+                  <input id="fare-input" type="number" min="20" max="5000" step="5" value="120" required />
+                </div>
+
+                <div class="field">
+                  <label for="departure-select">Leaving</label>
+                  <select id="departure-select">
+                    <option value="Leaving Now" data-offset="0">Leaving Now</option>
+                    <option value="In 5 mins" data-offset="5">In 5 mins</option>
+                    <option value="In 10 mins" data-offset="10">In 10 mins</option>
+                    <option value="In 20 mins" data-offset="20">In 20 mins</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="split-mode-select">Fare Split Method</label>
+                  <select id="split-mode-select">
+                    <option value="equal" selected>Equal Split</option>
+                    <option value="distance">Distance-Weighted</option>
+                  </select>
+                </div>
+
+                <div class="field duration-field">
+                  <label for="duration-value">Keep Posted For</label>
+                  <div class="duration-controls">
+                    <div id="custom-duration-group" class="custom-duration-group">
+                      <input id="duration-value" type="number" min="1" max="10080" value="30" required />
+                      <select id="duration-unit" aria-label="Duration unit">
+                        <option value="minutes" selected>mins</option>
+                        <option value="hours">hours</option>
+                      </select>
+                    </div>
+                    <label class="no-bound-toggle">
+                      <input id="no-time-bound" type="checkbox" />
+                      <span>No time bound</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="fare-preview-row">
+                <div id="fare-preview" class="fare-preview">
+                  Your share: <strong>₹40.00 / fellow</strong> (save ₹80 vs solo ₹120)
+                </div>
+              </div>
+
+              <div class="form-footer">
+                <input id="note-input" type="text" class="note-input" placeholder="Optional meetup spot (e.g. Near Platform 1 exit)" maxlength="140" />
+                <div class="form-actions">
+                  <button id="clear-filter-btn" type="button" class="btn btn-ghost btn-sm hidden">Clear Filter</button>
+                  <button id="estimate-fare-btn" type="button" class="btn btn-outline btn-sm">Estimate Fare</button>
+                  <button id="post-ride-btn" type="submit" class="btn btn-primary">Post Ride &amp; Find Matches</button>
+                </div>
+              </div>
+              <p id="ride-error" class="form-error hidden" role="alert"></p>
+            </form>
           </div>
 
-          <form id="ride-form" class="ride-form">
-            <div class="route-inputs">
-              <div class="field">
-                <label for="source-input">From (Pickup Location)</label>
-                <input id="source-input" type="text" placeholder="e.g. Central Railway Station" required />
-                <div class="quick-chips" data-target="source-input">
-                  <button type="button" class="chip" data-value="Central Railway Station">Railway Station</button>
-                  <button type="button" class="chip" data-value="Metro Gate 2">Metro Gate 2</button>
-                  <button type="button" class="chip" data-value="Main Bus Stand">Bus Stand</button>
-                </div>
-              </div>
-
-              <button id="swap-btn" type="button" class="swap-btn" title="Swap From and Destination" aria-label="Swap From and Destination">⇅</button>
-
-              <div class="field">
-                <label for="destination-input">To (Destination)</label>
-                <input id="destination-input" type="text" placeholder="e.g. IT Tech Park" required />
-                <div class="quick-chips" data-target="destination-input">
-                  <button type="button" class="chip" data-value="IT Tech Park">IT Tech Park</button>
-                  <button type="button" class="chip" data-value="University Campus">University Campus</button>
-                  <button type="button" class="chip" data-value="City Mall">City Mall</button>
-                </div>
-              </div>
+          <!-- SMART MATCH PROPOSALS PANEL -->
+          <div id="proposals-section" class="rides-section">
+            <div class="rides-header">
+              <h3>Smart Match Proposals <span id="proposals-count" class="count-pill">0</span></h3>
+              <button id="refresh-matches-btn" type="button" class="btn btn-ghost btn-xs">↻ Refresh</button>
             </div>
+            <div id="proposals-list" class="rides-list"></div>
+          </div>
 
-            <div class="ride-options-grid">
-              <div class="field">
-                <label>Split Fare With</label>
-                <div class="segmented" role="group" aria-label="Split between 2 or 3 fellows">
-                  <button type="button" class="seg-btn" data-fellows="2">2 Fellows</button>
-                  <button type="button" class="seg-btn active" data-fellows="3">3 Fellows</button>
-                </div>
-              </div>
-
-              <div class="field">
-                <label for="fare-input">Est. Full Auto Fare (₹)</label>
-                <input id="fare-input" type="number" min="20" max="5000" step="5" value="120" required />
-              </div>
-
-              <div class="field">
-                <label for="departure-select">Leaving</label>
-                <select id="departure-select">
-                  <option value="Leaving Now">Leaving Now</option>
-                  <option value="In 5 mins">In 5 mins</option>
-                  <option value="In 10 mins">In 10 mins</option>
-                  <option value="In 20 mins">In 20 mins</option>
-                </select>
-              </div>
-
-              <div class="field duration-field">
-                <label for="duration-value">Keep Posted For</label>
-                <div class="duration-controls">
-                  <div id="custom-duration-group" class="custom-duration-group">
-                    <input id="duration-value" type="number" min="1" max="10080" value="30" required />
-                    <select id="duration-unit" aria-label="Duration unit">
-                      <option value="minutes" selected>mins</option>
-                      <option value="hours">hours</option>
-                    </select>
-                  </div>
-                  <label class="no-bound-toggle">
-                    <input id="no-time-bound" type="checkbox" />
-                    <span>No time bound</span>
-                  </label>
-                </div>
-              </div>
+          <!-- ACTIVE RIDES BOARD -->
+          <div class="rides-section">
+            <div class="rides-header">
+              <h3>Available Co-Riders <span id="rides-count" class="count-pill">0</span></h3>
+              <span id="filter-status" class="hint-text">Showing all active routes</span>
             </div>
-
-            <div class="fare-preview-row">
-              <div id="fare-preview" class="fare-preview">
-                Your share: <strong>₹40 / fellow</strong> (save ₹80 vs solo ₹120)
-              </div>
-            </div>
-
-            <div class="form-footer">
-              <input id="note-input" type="text" class="note-input" placeholder="Optional meetup spot (e.g. Near Platform 1 exit)" maxlength="140" />
-              <div class="form-actions">
-                <button id="clear-filter-btn" type="button" class="btn btn-ghost btn-sm hidden">Clear Filter</button>
-                <button type="submit" class="btn btn-primary">Post Ride &amp; Find Fellows</button>
-              </div>
-            </div>
-            <p id="ride-error" class="form-error hidden" role="alert"></p>
-          </form>
+            <div id="rides-list" class="rides-list"></div>
+          </div>
         </div>
 
-        <div class="rides-section">
-          <div class="rides-header">
-            <h3>Available Co-Riders <span id="rides-count" class="count-pill">0</span></h3>
-            <span id="filter-status" class="hint-text">Showing all active routes</span>
+        <!-- TAB 2: MY RIDES & LIFECYCLE HISTORY -->
+        <div id="panel-my-rides" class="tab-panel hidden">
+          <div class="card route-card">
+            <div class="card-header">
+              <h2>My Rides, PINs &amp; Lifecycle</h2>
+              <button id="refresh-my-rides-btn" type="button" class="btn btn-outline btn-xs">↻ Refresh</button>
+            </div>
+            <p class="hint-text" style="margin:0;">
+              Track every ride across <strong>SEARCHING → MATCHED → CONFIRMED → IN_PROGRESS → COMPLETED</strong>. View your secret 4-digit ride PIN, generate privacy-safe share links, and inspect the audit timeline.
+            </p>
           </div>
-          <div id="rides-list" class="rides-list"></div>
+          <div id="my-rides-list" class="rides-list" style="margin-top:14px;"></div>
+        </div>
+
+        <!-- TAB 3: SAFETY & VERIFICATION -->
+        <div id="panel-safety" class="tab-panel hidden">
+          <div class="safety-grid">
+            <div class="card route-card">
+              <div class="card-header">
+                <h2>📱 Phone Verification</h2>
+                <span id="phone-verified-badge" class="badge badge-pending">Unverified</span>
+              </div>
+              <form id="otp-request-form" class="safety-form">
+                <div class="field">
+                  <label for="verify-phone-input">Phone Number</label>
+                  <input id="verify-phone-input" type="text" placeholder="+919876543210" required />
+                </div>
+                <button type="submit" class="btn btn-secondary btn-sm">Request Verification Code</button>
+              </form>
+              <form id="otp-verify-form" class="safety-form" style="margin-top:10px;">
+                <div class="field">
+                  <label for="verify-otp-input">6-Digit OTP Code</label>
+                  <input id="verify-otp-input" type="text" maxlength="6" placeholder="123456" required />
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Verify OTP</button>
+              </form>
+              <p class="hint-text" style="margin:8px 0 0;">OTP challenges are stored as SHA-256 hashes (max 5 attempts, 10 min expiry). Connect an SMS provider in production for live delivery.</p>
+            </div>
+
+            <div class="card route-card">
+              <div class="card-header">
+                <h2>🆘 Emergency Contacts</h2>
+                <span id="ec-count" class="count-pill">0/5</span>
+              </div>
+              <form id="ec-form" class="safety-form">
+                <div class="coords-grid">
+                  <div class="field">
+                    <label for="ec-name">Name</label>
+                    <input id="ec-name" type="text" placeholder="e.g. Mom" required />
+                  </div>
+                  <div class="field">
+                    <label for="ec-phone">Phone</label>
+                    <input id="ec-phone" type="text" placeholder="+919876543210" required />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="ec-relation">Relation</label>
+                  <input id="ec-relation" type="text" placeholder="Family / Friend" value="Family" />
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Add Emergency Contact</button>
+              </form>
+              <div id="ec-list" class="safety-list" style="margin-top:12px;"></div>
+            </div>
+
+            <div class="card route-card">
+              <div class="card-header">
+                <h2>🚫 Blocked Users</h2>
+                <span id="blocked-count" class="count-pill">0</span>
+              </div>
+              <p class="hint-text" style="margin:0 0 10px;">Blocked users cannot see your rides or match with you.</p>
+              <div id="blocked-list" class="safety-list"></div>
+            </div>
+
+            <div class="card route-card">
+              <div class="card-header">
+                <h2>🚩 Report a Safety Issue</h2>
+              </div>
+              <form id="report-form" class="safety-form">
+                <div class="coords-grid">
+                  <div class="field">
+                    <label for="report-user-id">User ID</label>
+                    <input id="report-user-id" type="number" min="1" placeholder="e.g. 2" required />
+                  </div>
+                  <div class="field">
+                    <label for="report-ride-id">Ride ID (optional)</label>
+                    <input id="report-ride-id" type="number" min="1" placeholder="e.g. 1" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="report-category">Category</label>
+                  <select id="report-category">
+                    <option value="safety">Safety Concern</option>
+                    <option value="harassment">Harassment</option>
+                    <option value="no_show">No Show</option>
+                    <option value="fare_dispute">Fare Dispute</option>
+                    <option value="spam">Spam</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="report-desc">Description</label>
+                  <input id="report-desc" type="text" maxlength="500" placeholder="Describe what happened..." />
+                </div>
+                <button type="submit" class="btn btn-danger-soft btn-sm">Submit Report</button>
+              </form>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -207,6 +375,22 @@
     </main>
   </div>
 
-  <script src="/app.js" type="module"></script>
+  <!-- SHARE / HISTORY MODAL -->
+  <div id="info-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Ride Details</h3>
+        <button id="modal-close-btn" type="button" class="btn btn-ghost btn-xs" aria-label="Close">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div class="modal-footer">
+        <button id="modal-copy-btn" type="button" class="btn btn-primary btn-sm hidden">Copy Summary</button>
+        <button id="modal-ok-btn" type="button" class="btn btn-outline btn-sm">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
+  <script src="/app.js?v=2.0.0" type="module"></script>
 </body>
 </html>
